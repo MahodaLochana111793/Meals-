@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Food Explorer — TheMealDB</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome for icons -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Custom CSS (inline for a single-file drop-in) -->
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --card: #0f1720;
+        --muted: #9fb0c6;
+        --accent: #ff6b6b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: linear-gradient(180deg, var(--bg), #04070a);
+        color: #e6eef8;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+        margin: 0;
+      }
+      .navbar-brand {
+        letter-spacing: 0.2px;
+      }
+      .hero {
+        min-height: 46vh;
+        background-color: #071023;
+        background-size: cover;
+        background-position: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        display: flex;
+        align-items: flex-end;
+        background-image: linear-gradient(
+            180deg,
+            rgba(5, 10, 15, 0.35),
+            rgba(5, 10, 15, 0.7)
+          ),
+          url("/mnt/data/c889c7b0-c8f0-45e6-aecb-4ad9c23272ff.png");
+      }
+      .hero .hero-card {
+        background: linear-gradient(
+          180deg,
+          rgba(5, 10, 15, 0.45),
+          rgba(5, 10, 15, 0.7)
+        );
+        border-radius: 12px;
+        max-width: 720px;
+      }
+      .movie-row {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        padding: 12px 6px;
+        scroll-behavior: smooth;
+      }
+      .movie-card {
+        min-width: 180px;
+        background: var(--card);
+        border-radius: 8px;
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+        cursor: pointer;
+        flex: 0 0 auto;
+      }
+      .movie-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        display: block;
+      }
+      .movie-card .info {
+        padding: 10px;
+      }
+      .movie-card .title {
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .movie-card .sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .movie-card:hover {
+        transform: translateY(-8px) scale(1.03);
+        box-shadow: 0 20px 40px rgba(2, 6, 23, 0.6);
+      }
+      .chip {
+        min-width: 140px;
+        padding: 12px;
+        border-radius: 10px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.01)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #e6eef8;
+      }
+      .movie-row::-webkit-scrollbar {
+        height: 8px;
+      }
+      .movie-row::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+      }
+      .modal-content {
+        background: #071023;
+      }
+      #modalIngredients {
+        columns: 2;
+        gap: 12px;
+        margin-left: 0;
+        padding-left: 0;
+      }
+
+      /* heart overlay */
+      .card-action {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        z-index: 5;
+      }
+      .heart-btn {
+        background: rgba(0, 0, 0, 0.45);
+        border: none;
+        color: #fff;
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: transform 0.12s;
+      }
+      .heart-btn:active {
+        transform: scale(0.96);
+      }
+      .heart-btn .fa-heart {
+        color: var(--muted);
+      }
+      .heart-btn.saved .fa-heart {
+        color: #ff6b6b;
+        text-shadow: 0 2px 8px rgba(255, 107, 107, 0.12);
+      }
+
+      /* bookmark delete button (on bookmarks row) */
+      .bookmark-actions {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        display: flex;
+        gap: 8px;
+        z-index: 6;
+      }
+      .del-btn {
+        background: rgba(0, 0, 0, 0.45);
+        border: none;
+        color: #fff;
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .fav-count {
+        background: transparent;
+        color: #e6eef8;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-weight: 700;
+        margin-left: 10px;
+      }
+
+      @media (max-width: 768px) {
+        .hero {
+          min-height: 32vh;
+        }
+        .movie-card {
+          min-width: 140px;
+        }
+        .movie-card img {
+          height: 140px;
+        }
+        #modalIngredients {
+          columns: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAV -->
+    <nav class="navbar navbar-dark bg-dark py-3 sticky-top">
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">Food Explorer</a>
+
+        <form
+          class="d-flex ms-auto search-form"
+          role="search"
+          onsubmit="return false;"
+        >
+          <input
+            id="searchInput"
+            class="form-control me-2"
+            type="search"
+            placeholder="Search meals (press Enter)"
+            aria-label="Search"
+          />
+        </form>
+
+        <div class="d-flex align-items-center ms-2">
+          <button id="discoverBtn" class="btn btn-outline-info me-2">
+            Discover
+          </button>
+          <div id="favoritesWrap" class="d-flex align-items-center">
+            <i class="fa-regular fa-heart" title="Saved meals"></i>
+            <div id="favoritesCount" class="fav-count">0</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero d-flex align-items-end" id="hero">
+      <div class="container">
+        <div class="hero-card p-4 mb-5">
+          <h1 id="heroTitle" class="display-6 fw-bold">
+            Discover delicious meals
+          </h1>
+          <p id="heroOverview" class="lead text-muted">
+            Powered by TheMealDB — search, explore and save favourites.
+          </p>
+          <div class="mt-3">
+            <button id="heroViewBtn" class="btn btn-info me-2">
+              View Recipe
+            </button>
+            <button id="heroBookmarkBtn" class="btn btn-outline-light">
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="container my-4">
+      <section>
+        <h5 class="text-white">Random Picks</h5>
+        <div id="rowRandom" class="movie-row"></div>
+      </section>
+
+      <section class="mt-4">
+        <h5 class="text-white">Categories</h5>
+        <div id="rowCategories" class="movie-row"></div>
+      </section>
+
+      <section class="mt-4">
+        <h5 class="text-white">Areas (Cuisines)</h5>
+        <div id="rowAreas" class="movie-row"></div>
+      </section>
+
+      <section class="mt-4">
+        <h5 class="text-white">Search Results</h5>
+        <div id="rowSearch" class="movie-row"></div>
+      </section>
+
+      <!-- BOOKMARKS SECTION -->
+      <section class="mt-4">
+        <h5 class="text-white">Saved Meals</h5>
+        <div id="rowBookmarks" class="movie-row"></div>
+      </section>
+    </main>
+
+    <!-- DETAILS MODAL -->
+    <div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark text-light">
+          <div class="modal-header border-0">
+            <h5 class="modal-title" id="modalTitle">Meal Details</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-4">
+                <img
+                  id="modalThumb"
+                  src=""
+                  class="img-fluid rounded"
+                  alt="meal"
+                />
+              </div>
+              <div class="col-md-8">
+                <h3 id="modalName"></h3>
+                <p id="modalCategory" class="text-muted"></p>
+                <p id="modalInstructions"></p>
+                <p><strong>Ingredients:</strong></p>
+                <ul id="modalIngredients"></ul>
+                <p><strong>Area:</strong> <span id="modalArea"></span></p>
+                <div class="mt-3">
+                  <button id="modalBookmark" class="btn btn-warning">
+                    Save
+                  </button>
+                  <a
+                    id="youtubeLink"
+                    class="btn btn-danger ms-2"
+                    target="_blank"
+                    rel="noopener"
+                    >Watch Video</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- App JS -->
+    <script src="assest/js/script.js"></script>
+  </body>
+</html>
